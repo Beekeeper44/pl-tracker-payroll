@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Payroll Tracker — May 2026</title>
+<title>PL Payroll Tracker</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+try { if (localStorage.getItem('payroll_theme') === 'dark') document.documentElement.setAttribute('data-pt-theme', 'dark'); } catch (e) {}
+</script>
 <style>
 :root {
   --bg: #ffffff;
@@ -2350,6 +2354,198 @@ tbody tr.search-hidden { display: none; }
 .export-csv-modal .export-csv-preview { font-size: 13px; margin: 8px 0 10px; color: #000; min-height: 18px; }
 .export-csv-modal .export-csv-go { border-radius: 999px !important; padding-left: 26px; padding-right: 26px; background: #16a34a; border-color: #16a34a; color: #fff; }
 .export-csv-modal .export-csv-go:hover { background: #15803d; border-color: #15803d; }
+
+/* ==== Round pills, year pills, dark mode ==== */
+.btn, .period-select, .add-row-btn { border-radius: 999px !important; }
+.btn { padding: 9px 18px; }
+.title-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 12px 'Inter', sans-serif; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--ink); }
+.theme-toggle-track { position: relative; width: 34px; height: 20px; border-radius: 999px; background: #d1d5db; transition: background .15s; }
+.theme-toggle-knob { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+.theme-toggle.on .theme-toggle-track { background: #39FF14; }
+.theme-toggle.on .theme-toggle-knob { transform: translateX(14px); background: #000; }
+.year-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.year-pill { padding: 6px 13px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 13px 'Inter', sans-serif; cursor: pointer; transition: all .12s; }
+.year-pill:hover { border-color: var(--ink); }
+.year-pill.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+html[data-pt-theme="dark"] {
+  --bg: #0b0b0c; --bg-soft: #17181a; --bg-row-alt: #111214; --bg-mult: #1c1a10;
+  --ink: #ffffff; --ink-2: #ffffff; --ink-3: #39FF14;
+  --rule: #2e3033; --rule-strong: #ffffff; --focus: #1f2125;
+  --select: #12304f; --select-edge: #60a5fa;
+  --action: #39FF14; --action-soft: #0f2a12; --action-soft-edge: #39FF14; --danger: #f87171;
+  color-scheme: dark;
+}
+html[data-pt-theme="dark"] .info-bar { background: var(--bg-soft); }
+html[data-pt-theme="dark"] tr.totals-row td, html[data-pt-theme="dark"] tbody tr.totals-row td,
+html[data-pt-theme="dark"] tbody tr.totals-row:hover td { background: #000 !important; color: #fff !important; border-top: 1px solid #39FF14; }
+html[data-pt-theme="dark"] tbody tr:hover td.cell-mult { background: #2a2614 !important; }
+html[data-pt-theme="dark"] input::placeholder, html[data-pt-theme="dark"] textarea::placeholder { color: #39FF14; opacity: .5; }
+html[data-pt-theme="dark"] .btn-primary { background: #fff; color: #000; border-color: #fff; }
+html[data-pt-theme="dark"] .btn-clear { color: #fb923c; border-color: #fb923c; }
+html[data-pt-theme="dark"] .role-tag.admin { background: #39FF14; color: #000; }
+html[data-pt-theme="dark"] .modal, html[data-pt-theme="dark"] .auth-card { border-color: #2e3033; }
+html[data-pt-theme="dark"] .users-info, html[data-pt-theme="dark"] .auth-error, html[data-pt-theme="dark"] .pw-error,
+html[data-pt-theme="dark"] .confirm-body .confirm-section { background: var(--bg-soft) !important; color: #fff !important; border-color: var(--rule) !important; }
+html[data-pt-theme="dark"] .bulk-var-modal .bulk-var-row input[type="checkbox"]:not(:checked) { background: #0b0b0c; border-color: #39FF14; }
+html[data-pt-theme="dark"] .bulk-var-modal .bulk-var-row.is-selected { background: #0f2a12 !important; }
+html[data-pt-theme="dark"] .bulk-var-modal .bulk-var-row.is-selected .bulk-var-row-name { color: #fff; }
+html[data-pt-theme="dark"] .users-modal .mult-ref-cell.in-use, html[data-pt-theme="dark"] .users-modal .mult-ref-who-head { background: #0f2a12; border-color: #39FF14; }
+html[data-pt-theme="dark"] .users-modal .mult-ref-cell.in-use .mult-ref-cell-val, html[data-pt-theme="dark"] .users-modal .mult-ref-who-head strong { color: #fff; }
+html[data-pt-theme="dark"] .users-modal.mult-ref-modal *, html[data-pt-theme="dark"] .users-modal .mult-ref-who-row { color: inherit; }
+html[data-pt-theme="dark"] .users-modal.mult-ref-modal { color: #fff; }
+html[data-pt-theme="dark"] .users-modal.mult-ref-modal .mult-ref-cell-basic, html[data-pt-theme="dark"] .users-modal.mult-ref-modal .bv-summary-label { color: #39FF14 !important; }
+html[data-pt-theme="dark"] .users-modal.mult-ref-modal .mult-ref-cell-val, html[data-pt-theme="dark"] .users-modal.mult-ref-modal .mult-ref-eq { color: #fff !important; }
+html[data-pt-theme="dark"] .bulk-modal .bulk-grid input.bulk-cell.has-value { background: #0f2a12 !important; color: #39FF14; }
+html[data-pt-theme="dark"] .users-modal .mult-ref-pill { background: #fff; color: #000; border-color: #fff; }
+html[data-pt-theme="dark"] .users-modal .mult-ref-pill-x { background: #000; color: #39FF14; }
+
+/* Paste All Hours / Bulk Edit Variable: solid green pills like "Apply to All" */
+.btn.btn-bulk, html[data-pt-theme="dark"] .btn.btn-bulk { background: #16a34a; border-color: #16a34a; color: #fff; }
+.btn.btn-bulk:hover, html[data-pt-theme="dark"] .btn.btn-bulk:hover { background: #15803d; border-color: #15803d; color: #fff; }
+
+/* ==== Month picker (month grid + year pills) ==== */
+.month-picker { position: relative; }
+.month-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 13px 'Inter', sans-serif; cursor: pointer; white-space: nowrap; }
+.month-trigger:hover { opacity: .9; }
+.month-trigger .mt-chev { transition: transform .15s; }
+.month-trigger.open .mt-chev { transform: rotate(180deg); }
+.month-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 1500; width: 320px; padding: 14px; background: var(--bg); border: 1.5px solid var(--rule); border-radius: 16px; box-shadow: 0 16px 40px -12px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 12px; }
+.month-pop[hidden] { display: none; }
+.mp-years { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-years .year-pill { padding: 4px 11px; font-size: 12px; }
+.mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mp-month { padding: 8px 0; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 13px 'Inter', sans-serif; cursor: pointer; transition: all .12s; }
+.mp-month:hover { border-color: var(--ink); }
+.mp-month.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+html[data-pt-theme="dark"] .month-pop { border-color: #39FF14; }
+html[data-pt-theme="dark"] .mp-month.active, html[data-pt-theme="dark"] .month-pop .year-pill.active { background: #39FF14; border-color: #39FF14; color: #000; }
+
+/* ==== Green action buttons: outline, fill on hover ==== */
+.btn.btn-bulk, #bulkHoursApplyBtn, #bulkVarApplyBtn:not(:disabled), #copyCodeBtn, .export-csv-go, .mult-ref-done {
+  background: transparent !important; border: 1.5px solid #16a34a !important; color: #15803d !important;
+  transition: background .12s, color .12s;
+}
+.btn.btn-bulk:hover, #bulkHoursApplyBtn:hover, #bulkVarApplyBtn:not(:disabled):hover, #copyCodeBtn:hover, .export-csv-go:hover, .mult-ref-done:hover {
+  background: #16a34a !important; color: #fff !important;
+}
+html[data-pt-theme="dark"] .btn.btn-bulk, html[data-pt-theme="dark"] #bulkHoursApplyBtn, html[data-pt-theme="dark"] #bulkVarApplyBtn:not(:disabled),
+html[data-pt-theme="dark"] #copyCodeBtn, html[data-pt-theme="dark"] .export-csv-go, html[data-pt-theme="dark"] .mult-ref-done {
+  border-color: #39FF14 !important; color: #39FF14 !important;
+}
+html[data-pt-theme="dark"] .btn.btn-bulk:hover, html[data-pt-theme="dark"] #bulkHoursApplyBtn:hover, html[data-pt-theme="dark"] #bulkVarApplyBtn:not(:disabled):hover,
+html[data-pt-theme="dark"] #copyCodeBtn:hover, html[data-pt-theme="dark"] .export-csv-go:hover, html[data-pt-theme="dark"] .mult-ref-done:hover {
+  background: #39FF14 !important; color: #000 !important;
+}
+/* Clear Sheets: red outline, red fill on hover */
+.btn.btn-clear, html[data-pt-theme="dark"] .btn.btn-clear { background: transparent !important; border-color: #dc2626 !important; color: #dc2626 !important; }
+html[data-pt-theme="dark"] .btn.btn-clear { border-color: #f87171 !important; color: #f87171 !important; }
+.btn.btn-clear:hover, html[data-pt-theme="dark"] .btn.btn-clear:hover { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+
+/* ==== Responsive layout ==== */
+.header-actions-row { row-gap: 8px; }
+.month-pop { width: min(320px, calc(100vw - 32px)); }
+@media (max-width: 1100px) {
+  .header { flex-direction: column; align-items: stretch; }
+  .header-right { align-items: flex-start; }
+  .header-actions-row, .header-user-row { justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .container { padding: 14px 12px 40px; }
+  .header-left h1 { font-size: 24px; }
+  .btn { padding: 8px 14px; font-size: 12.5px; }
+  .header-actions-row { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .header-actions-row::-webkit-scrollbar { display: none; }
+  .header-actions-row .btn { flex: 0 0 auto; }
+  .search-wrap { max-width: none; min-width: 0; }
+  .info-bar { font-size: 12px; padding: 10px 12px; gap: 8px 14px; }
+  .batch-title { font-size: 18px; gap: 10px; }
+  /* keep only # and name frozen so the numbers have room */
+  thead th.col-name, tbody td.cell-name { min-width: 170px; width: 170px; }
+  thead tr.group-row th.group-sticky-employee { width: 212px; }
+  thead th.col-position, tbody td.cell-position, thead th.col-basic, tbody td.cell-basic,
+  thead th.col-internet, tbody td.cell-internet, thead tr.group-row th.group-sticky-role, thead tr.group-row th.group-sticky-fixed {
+    position: static !important;
+  }
+  thead th.col-position, tbody td.cell-position { min-width: 160px; width: 160px; }
+  input.name-input { font-size: 12.5px; padding: 10px 8px; }
+  .modal { padding: 18px; }
+  .bulk-modal { width: 100vw; max-width: 100vw; max-height: 100vh; border-radius: 0; }
+  .bulk-modal .bh-steps { grid-template-columns: 1fr; }
+  .users-modal .user-row { flex-wrap: wrap; }
+  .users-modal .user-controls { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-actions { flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+  .title-row { gap: 10px; }
+  .theme-toggle-label { display: none; }
+  .period-picker { flex-wrap: wrap; }
+  .year-pills { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; scrollbar-width: none; }
+  .year-pills::-webkit-scrollbar { display: none; }
+  .search-bar { flex-direction: column; align-items: stretch; }
+  .user-pill { font-size: 12px; }
+}
+
+/* ==== Month picker v2: stage year + month, then Set ==== */
+.mp-years, .mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mp-pill { padding: 7px 0; border: 1.5px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); font: 600 13px 'Inter', sans-serif; cursor: pointer; transition: all .12s; }
+.mp-years .mp-pill { padding: 5px 0; font-size: 12px; }
+.mp-pill:hover { border-color: var(--ink); }
+.mp-pill.current { border-color: var(--ink); }
+.mp-pill.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.mp-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.mp-preview { flex: 1; font: 600 12.5px 'Inter', sans-serif; color: var(--ink-2); }
+.mp-cancel, .mp-set { padding: 7px 16px; border-radius: 999px; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+.mp-cancel { border: 1.5px solid var(--rule); background: transparent; color: var(--ink); }
+.mp-cancel:hover { border-color: var(--ink); }
+.mp-set { border: 1.5px solid #16a34a; background: transparent; color: #15803d; }
+.mp-set:hover:not(:disabled) { background: #16a34a; color: #fff; }
+.mp-set:disabled { opacity: .4; cursor: not-allowed; }
+html[data-pt-theme="dark"] .mp-pill.current { border-color: #fff; }
+html[data-pt-theme="dark"] .mp-pill.active { background: #39FF14; border-color: #39FF14; color: #000; }
+html[data-pt-theme="dark"] .mp-preview { color: #39FF14; }
+html[data-pt-theme="dark"] .mp-set { border-color: #39FF14; color: #39FF14; }
+html[data-pt-theme="dark"] .mp-set:hover:not(:disabled) { background: #39FF14; color: #000; }
+
+/* ==== Bulk Edit: bigger, balanced ==== */
+.modal.bulk-var-modal { max-width: 1320px; width: min(1320px, 96vw); height: min(920px, 94vh); max-height: 94vh; }
+.bulk-var-modal .bulk-var-body.bv-grid { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 32px; padding: 12px 32px 20px; }
+.bulk-var-modal h2, .bulk-var-modal > .modal-sub { padding-left: 32px; padding-right: 32px; }
+.bulk-var-modal > .bulk-var-mode-toggle { margin-left: 32px; margin-right: 32px; }
+.bulk-var-modal .modal-actions { padding: 14px 32px; }
+.bulk-var-modal .bv-left .bulk-var-step-label { justify-content: flex-start; }
+.bulk-var-modal .bv-left .bulk-var-step { margin-top: 0; }
+.bulk-var-modal .bv-left .bulk-var-step + .bulk-var-step { margin-top: 22px; }
+.bulk-var-modal .bv-left .bulk-var-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bulk-var-modal .bv-left .bulk-var-pill { width: 100%; padding: 9px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bulk-var-modal .bv-left .bulk-var-pill-empty { grid-column: 1 / -1; }
+.bulk-var-modal .bulk-var-key-search { border-radius: 999px; padding: 10px 16px; }
+.bulk-var-modal .bulk-var-input-wrap .bulk-var-input { border-radius: 12px; }
+.bulk-var-modal .bv-right .bulk-var-step-label { min-height: 26px; }
+.bulk-var-modal .bv-search-wrap .bulk-var-search { border-radius: 999px; }
+html[data-pt-theme="dark"] .bulk-var-modal .bulk-var-pill.active { background: #39FF14; border-color: #39FF14; color: #000; }
+@media (max-width: 860px) {
+  .modal.bulk-var-modal { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+  .bulk-var-modal .bulk-var-body.bv-grid { grid-template-columns: 1fr; padding: 12px 16px; overflow-y: auto; }
+  .bulk-var-modal h2, .bulk-var-modal > .modal-sub { padding-left: 16px; padding-right: 16px; }
+  .bulk-var-modal > .bulk-var-mode-toggle { margin-left: 16px; margin-right: 16px; }
+  .bulk-var-modal .bv-right { overflow: visible; }
+  .bulk-var-modal .bulk-var-list { min-height: 320px; }
+}
+
+.month-trigger:focus { outline: none; }
+.month-trigger:focus-visible { box-shadow: 0 0 0 3px rgba(57,255,20,.45); }
+html[data-pt-theme="dark"] .month-trigger { background: #000; color: #39FF14; border-color: #39FF14; }
+html[data-pt-theme="dark"] .month-trigger:hover, html[data-pt-theme="dark"] .month-trigger.open { background: #39FF14; color: #000; opacity: 1; }
+
+/* Bulk Edit: near full-screen */
+#bulkVarModal.modal-backdrop { padding: 1.5vh 1vw; }
+.modal.bulk-var-modal { max-width: 1680px; width: 98vw; height: 97vh; max-height: 97vh; }
+.bulk-var-modal .bulk-var-body.bv-grid { grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); }
+.bulk-var-modal .bulk-var-row { padding: 12px 16px; font-size: 15px; }
+.bulk-var-modal .bv-left .bulk-var-pill { padding: 11px 10px; font-size: 14px; }
 </style>
 <script>
 async function __saveFile(filename, blob){
@@ -2362,7 +2558,7 @@ async function __saveFile(filename, blob){
 <!-- ====== LOGIN SCREEN ====== -->
 <div class="auth-screen" id="authScreen">
   <div class="auth-card">
-    <h1>Payroll Tracker</h1>
+    <h1>PL Payroll Tracker</h1>
     <div class="auth-sub">Sign in to continue</div>
 
     <form class="auth-form" id="authForm" onsubmit="return false;" style="margin-top: 22px;">
@@ -2383,9 +2579,31 @@ async function __saveFile(filename, blob){
 <div class="container" id="appContainer" style="display:none;">
   <header class="header">
     <div class="header-left">
-      <h1>Payroll Tracker</h1>
+      <div class="title-row">
+        <h1>PL Payroll Tracker</h1>
+        <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Dark mode on / off">
+          <span class="theme-toggle-track"><span class="theme-toggle-knob"></span></span>
+          <span class="theme-toggle-label" id="themeToggleLabel">Dark mode off</span>
+        </button>
+      </div>
       <div class="period-picker">
-        <select id="monthSelect" class="period-select" onchange="handlePeriodChange()">
+        <div class="month-picker" id="monthPicker">
+          <button type="button" class="month-trigger" id="monthTrigger" onclick="toggleMonthPicker()" aria-haspopup="true" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+            <span id="monthTriggerLabel">Month</span>
+            <svg class="mt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="month-pop" id="monthPop" hidden>
+            <div class="mp-years" id="mpYears"></div>
+            <div class="mp-grid" id="mpGrid"></div>
+            <div class="mp-foot">
+              <span class="mp-preview" id="mpPreview"></span>
+              <button type="button" class="mp-cancel" onclick="toggleMonthPicker(false)">Cancel</button>
+              <button type="button" class="mp-set" id="mpSet" onclick="applyMonthPicker()">Set</button>
+            </div>
+          </div>
+        </div>
+        <select id="monthSelect" class="period-select" onchange="handlePeriodChange()" style="display:none;">
           <option value="0">January</option>
           <option value="1">February</option>
           <option value="2">March</option>
@@ -2399,7 +2617,8 @@ async function __saveFile(filename, blob){
           <option value="10">November</option>
           <option value="11">December</option>
         </select>
-        <select id="yearSelect" class="period-select" onchange="handlePeriodChange()"></select>
+        <select id="yearSelect" class="period-select" onchange="handlePeriodChange()" style="display:none;"></select>
+        <div class="year-pills" id="yearPills" role="group" aria-label="Year"></div>
       </div>
     </div>
     <div class="header-right">
@@ -3345,6 +3564,38 @@ function syncMultIfAuto(row) {
   }
 }
 
+
+// ============ ROW ORDER = PAYROLL SHEET ORDER ============
+// Rows in every batch follow the payroll Google Sheet's row order (the same list
+// Export uses). People not in that list go to the end of their batch.
+let _sheetOrderCache = { key: null, pos: null };
+function applySheetOrder() {
+  if (!exportOrder || !exportOrder.length) return false;
+  const all = allExportRows();
+  const key = exportOrder.length + '|' + exportOrder.map(e => (e.name || e)).join('¦') + '#' + all.map(x => x.row.id + ':' + x.row.name).join('¦');
+  if (_sheetOrderCache.key !== key) {
+    const m = matchSheetOrder(exportOrder, all);
+    const pos = new Map();
+    m.ordered.forEach((x, i) => pos.set(x.row.id, i));
+    _sheetOrderCache = { key, pos };
+  }
+  const pos = _sheetOrderCache.pos;
+  batches.forEach(b => {
+    b.rows = b.rows.map((r, i) => [r, i]).sort((a, c) => ((pos.get(a[0].id) ?? 1e9) - (pos.get(c[0].id) ?? 1e9)) || (a[1] - c[1])).map(x => x[0]);
+  });
+  return true;
+}
+
+// After a drag, rewrite the order list from what's on screen so it sticks.
+function sheetOrderFromScreen() {
+  const m = matchSheetOrder(exportOrder || [], allExportRows());
+  const codeOf = new Map(m.ordered.map(x => [x.row.id, x.code]));
+  const list = [];
+  batches.forEach(b => b.rows.forEach(r => list.push({ name: r.name, code: codeOf.get(r.id) || sheetCode(r.name) })));
+  m.missing.forEach(e => list.push(e));   // sheet rows not in the app: keep them
+  return list;
+}
+
 function sortRowsByEarnings(rows) {
   // Sort by Basic salary, highest first. Tie-break by Grand Total so two people
   // on the same Basic still order sensibly.
@@ -3361,11 +3612,97 @@ function populateYearSelect() {
   if (!select) return;
   const now = new Date().getFullYear();
   const years = [];
-  for (let y = now - 3; y <= now + 3; y++) years.push(y);
+  for (let y = now - 3; y <= now + 4; y++) years.push(y);   // 8 years = two even rows of 4
   select.innerHTML = years.map(y =>
     `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`
   ).join('');
+  renderYearPills();
 }
+
+const MP_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let mpStage = null;   // { y, m } picked in the panel, applied with Set
+function renderMonthPicker() {
+  const label = document.getElementById('monthTriggerLabel');
+  if (!label) return;
+  label.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+  const pop = document.getElementById('monthPop');
+  if (!pop || pop.hidden || !mpStage) return;
+  const select = document.getElementById('yearSelect');
+  const years = select ? [...select.options].map(o => parseInt(o.value, 10)) : [currentYear];
+  document.getElementById('mpYears').innerHTML = years.map(y =>
+    `<button type="button" class="mp-pill${y === mpStage.y ? ' active' : ''}${y === currentYear ? ' current' : ''}" onclick="stageYear(${y})">${y}</button>`).join('');
+  document.getElementById('mpGrid').innerHTML = MP_SHORT.map((m, k) =>
+    `<button type="button" class="mp-pill${k === mpStage.m ? ' active' : ''}${k === currentMonth && mpStage.y === currentYear ? ' current' : ''}" onclick="stageMonth(${k})">${m}</button>`).join('');
+  const same = mpStage.y === currentYear && mpStage.m === currentMonth;
+  document.getElementById('mpPreview').textContent = same ? 'Current period' : `${MONTH_NAMES[mpStage.m]} ${mpStage.y}`;
+  document.getElementById('mpSet').disabled = same;
+}
+
+function stageYear(y) { mpStage.y = y; renderMonthPicker(); }
+function stageMonth(k) { mpStage.m = k; renderMonthPicker(); }
+
+function toggleMonthPicker(force) {
+  const pop = document.getElementById('monthPop');
+  const trig = document.getElementById('monthTrigger');
+  if (!pop) return;
+  const open = typeof force === 'boolean' ? force : pop.hidden;
+  if (open) mpStage = { y: currentYear, m: currentMonth };
+  pop.hidden = !open;
+  trig.setAttribute('aria-expanded', String(open));
+  trig.classList.toggle('open', open);
+  renderMonthPicker();
+}
+
+async function applyMonthPicker() {
+  const { y, m } = mpStage;
+  toggleMonthPicker(false);
+  if (y === currentYear && m === currentMonth) return;
+  document.getElementById('monthSelect').value = String(m);
+  document.getElementById('yearSelect').value = String(y);
+  await handlePeriodChange();
+  renderYearPills();
+}
+
+document.addEventListener('click', e => {
+  const mp = document.getElementById('monthPicker');
+  // composedPath() still works when the clicked pill was just re-rendered away
+  const path = e.composedPath ? e.composedPath() : [];
+  if (mp && !path.includes(mp) && !mp.contains(e.target)) toggleMonthPicker(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMonthPicker(false); });
+
+function renderYearPills() {
+  renderMonthPicker();
+  const wrap = document.getElementById('yearPills');
+  const select = document.getElementById('yearSelect');
+  if (!wrap || !select) return;
+  wrap.innerHTML = [...select.options].map(o => {
+    const y = parseInt(o.value, 10);
+    return `<button type="button" class="year-pill${y === currentYear ? ' active' : ''}" onclick="pickYear(${y})">${y}</button>`;
+  }).join('');
+}
+
+async function pickYear(y) {
+  if (y === currentYear) return;
+  document.getElementById('yearSelect').value = String(y);
+  await handlePeriodChange();
+  renderYearPills();
+}
+
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-pt-theme', dark ? 'dark' : 'light');
+  const label = document.getElementById('themeToggleLabel');
+  const btn = document.getElementById('themeToggle');
+  if (label) label.textContent = dark ? 'Dark mode on' : 'Dark mode off';
+  if (btn) btn.classList.toggle('on', dark);
+}
+
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute('data-pt-theme') !== 'dark';
+  applyTheme(dark);
+  try { localStorage.setItem('payroll_theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', () => applyTheme(document.documentElement.getAttribute('data-pt-theme') === 'dark'));
 
 // Called when month or year picker changes — recalculates day count and resizes
 // every row's ot[] array, preserving existing values where the new month overlaps.
@@ -4617,9 +4954,10 @@ function render() {
   const container = document.getElementById('batches');
   const savedSel = new Set(selectedCells);
   container.innerHTML = '';
+  const sheetOrdered = applySheetOrder();
 
   batches.forEach((batch, batchIdx) => {
-    if (!batch.manualOrder) batch.rows = sortRowsByEarnings(batch.rows);
+    if (!sheetOrdered && !batch.manualOrder) batch.rows = sortRowsByEarnings(batch.rows);
 
     const section = document.createElement('section');
     section.className = 'batch';
@@ -4698,7 +5036,14 @@ document.addEventListener('drop', e => {
   if (to < 0) { batch.rows.splice(from, 0, moved); return; }
   if (after) to++;
   batch.rows.splice(to, 0, moved);
-  batch.manualOrder = true;
+  if (exportOrder && exportOrder.length) {
+    exportOrder = sheetOrderFromScreen();
+    api('/api/settings', { method: 'PUT', body: { key: 'export_order', value: exportOrder } })
+      .then(() => showToast('Order saved for everyone', 'success'))
+      .catch(err => showToast('Could not save order: ' + err.message, 'error'));
+  } else {
+    batch.manualOrder = true;
+  }
   render();
 });
 document.addEventListener('dragend', () => {
@@ -5495,6 +5840,7 @@ async function saveExportOrder() {
     await api('/api/settings', { method: 'PUT', body: { key: 'export_order', value: entries } });
     exportOrder = entries;
     exportOrderMeta = { updatedBy: currentUser?.displayName || currentUser?.username };
+    render();
     document.getElementById('exportOrderEditor').style.display = 'none';
     renderExportCsvStatus();
     showToast(`Saved sheet order (${entries.length} rows)`, 'success');
@@ -6104,7 +6450,7 @@ async function pollSheet() {
 
 function startSheetSync() {
   stopSheetSync();
-  loadSheet(periodKey());
+  loadExportOrder(true).finally(() => loadSheet(periodKey()));
   pollTimer = setInterval(pollSheet, 20000);
   // Backstop for any edit path that doesn't go through render()
   dirtyTimer = setInterval(() => { if (isSheetDirty() && !saveTimer) scheduleSave(); }, 3000);
