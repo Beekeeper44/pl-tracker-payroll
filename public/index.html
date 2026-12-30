@@ -2548,6 +2548,34 @@ html[data-pt-theme="dark"] .month-trigger:hover, html[data-pt-theme="dark"] .mon
 .bulk-var-modal .bulk-var-body.bv-grid { grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); }
 .bulk-var-modal .bulk-var-row { padding: 12px 16px; font-size: 15px; }
 .bulk-var-modal .bv-left .bulk-var-pill { padding: 11px 10px; font-size: 14px; }
+
+/* ==== Payout history ==== */
+.users-modal.history-modal { max-width: 1180px !important; width: min(1180px, 96vw); max-height: 92vh; display: flex; flex-direction: column; }
+.history-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.history-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-soft); }
+.history-card-num { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.history-card-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.history-table-wrap { overflow: auto; flex: 1; min-height: 0; border: 1px solid var(--rule); border-radius: 12px; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.history-table th { position: sticky; top: 0; background: var(--bg-soft); text-align: right; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); white-space: nowrap; border-bottom: 1.5px solid var(--rule); }
+.history-table th:first-child, .history-table td:first-child { text-align: left; }
+.history-table td { padding: 11px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; border-bottom: 1px solid var(--rule); white-space: nowrap; color: var(--ink); }
+.history-table td.history-month { font-family: 'Inter', sans-serif; font-weight: 700; }
+.history-table td.history-grand { font-weight: 700; }
+.history-table td.history-meta { font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink-2); }
+.history-table tr.is-current td { background: var(--action-soft); }
+.history-table .up { color: #b91c1c; } .history-table .down, .history-card-num.down { color: #15803d; } .history-card-num.up { color: #b91c1c; }
+.history-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); margin-left: 6px; }
+.history-tag.warn { background: #fef3c7; color: #92400e; }
+.history-open { padding: 6px 16px; border-radius: 999px; border: 1.5px solid #16a34a; background: transparent; color: #15803d; font: 600 12.5px 'Inter', sans-serif; cursor: pointer; }
+.history-open:hover { background: #16a34a; color: #fff; }
+.history-empty { padding: 24px !important; text-align: center !important; font-family: 'Inter', sans-serif !important; }
+html[data-pt-theme="dark"] .history-card-sub, html[data-pt-theme="dark"] .history-table th, html[data-pt-theme="dark"] .history-table td.history-meta { color: #39FF14; }
+html[data-pt-theme="dark"] .history-open { border-color: #39FF14; color: #39FF14; }
+html[data-pt-theme="dark"] .history-open:hover { background: #39FF14; color: #000; }
+html[data-pt-theme="dark"] .history-tag { background: #39FF14; color: #000; }
+html[data-pt-theme="dark"] .history-table .up, html[data-pt-theme="dark"] .history-card-num.up { color: #f87171; }
+html[data-pt-theme="dark"] .history-table .down, html[data-pt-theme="dark"] .history-card-num.down { color: #39FF14; }
 </style>
 <script>
 async function __saveFile(filename, blob){
@@ -2637,6 +2665,7 @@ async function __saveFile(filename, blob){
         <button class="btn btn-bulk" onclick="openBulkHours()">Paste All Hours</button>
         <button class="btn btn-bulk" onclick="openBulkVar()">Bulk Edit Variable</button>
         <button class="btn btn-clear" onclick="handleClearSheets()">Clear Sheets</button>
+        <button class="btn" onclick="openHistory()">Payout History</button>
         <button class="btn" onclick="openExportCsv()">Export CSV</button>
         <button class="btn" onclick="exportXLSX()">Export Excel</button>
         <button class="btn" onclick="copyForSheets()" title="Copy as tab-separated text — paste directly into Google Sheets">Copy for Sheets</button>
@@ -2765,6 +2794,20 @@ async function __saveFile(filename, blob){
       <button class="btn" onclick="closeExportCsv()">Cancel</button>
       <button class="btn" onclick="exportCSV()" title="Plain CSV — values only, no colors">CSV only</button>
       <button class="btn btn-primary export-csv-go" onclick="exportSheetXLSX()">Download sheet (.xlsx)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payout history -->
+<div class="modal-backdrop" id="historyModal" onclick="if (event.target.id === 'historyModal') closeHistory()">
+  <div class="modal users-modal history-modal">
+    <h2>Payout History</h2>
+    <div class="modal-sub" id="historySub">Every month's payroll totals · open a month to see its sheet</div>
+    <div class="history-cards" id="historyCards"></div>
+    <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="exportHistoryCsv()">Download history CSV</button>
+      <button class="btn btn-primary" onclick="closeHistory()">Close</button>
     </div>
   </div>
 </div>
@@ -6352,6 +6395,110 @@ function normalizeLoadedBatches() {
   }));
 }
 
+
+// ============ CLEAN SHEET FOR A NEW MONTH ============
+// Keeps names, positions, fixed pay (Basic, Internet) and the 1.5× rate;
+// clears every variable/bonus, the holiday date and all OT — same as Clear Sheets.
+function blankSheet(bs) {
+  bs.forEach(b => b.rows.forEach(row => {
+    VARIABLE_COLS.forEach(c => { row[c.key] = c.type === 'money' ? 0 : ''; });
+    row.ot = new Array(MONTH_DAYS).fill(0);
+  }));
+  return bs;
+}
+
+// ============ PAYOUT HISTORY ============
+function sheetTotals(bs) {
+  const t = { people: 0, basic: 0, internet: 0, vars: 0, ot: 0, grand: 0 };
+  (bs || []).forEach(b => (b.rows || []).forEach(r => {
+    if (!Array.isArray(r.ot)) r.ot = [];
+    t.people++;
+    t.basic += parseNum(r.basic);
+    t.internet += parseNum(r.internet);
+    t.vars += rowVariablesTotal(r);
+    t.ot += rowOTTotal(r);
+    t.grand += rowGrandTotal(r);
+  }));
+  return t;
+}
+
+let historyRows = [];
+function periodLabel(key) {
+  const [y, m] = key.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+function renderHistory(months) {
+  historyRows = months.map(x => ({ ...x, t: sheetTotals(x.data?.batches) }))
+    .sort((a, b) => b.period.localeCompare(a.period));
+  const cards = document.getElementById('historyCards');
+  const table = document.getElementById('historyTable');
+  if (!historyRows.length) {
+    cards.innerHTML = '';
+    table.innerHTML = '<tr><td class="history-empty">No months saved yet.</td></tr>';
+    return;
+  }
+  const last = historyRows[0], prev = historyRows[1];
+  const diff = prev ? last.t.grand - prev.t.grand : null;
+  const year = last.period.slice(0, 4);
+  const ytd = historyRows.filter(x => x.period.startsWith(year)).reduce((s, x) => s + x.t.grand, 0);
+  cards.innerHTML = `
+    <div class="history-card"><div class="bv-summary-label">Latest month</div><div class="history-card-num">${fmt(last.t.grand)}</div><div class="history-card-sub">${periodLabel(last.period)} · ${last.t.people} people</div></div>
+    <div class="history-card"><div class="bv-summary-label">Change vs month before</div><div class="history-card-num ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff === null ? '—' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff))}</div><div class="history-card-sub">${prev ? 'vs ' + periodLabel(prev.period) : 'only one month saved'}</div></div>
+    <div class="history-card"><div class="bv-summary-label">${year} total so far</div><div class="history-card-num">${fmt(ytd)}</div><div class="history-card-sub">${historyRows.filter(x => x.period.startsWith(year)).length} month(s)</div></div>`;
+  table.innerHTML = `<thead><tr><th>Month</th><th>People</th><th>Basic</th><th>Internet</th><th>Variables</th><th>OT</th><th>Grand total</th><th>Change</th><th>Last edit</th><th></th></tr></thead><tbody>` +
+    historyRows.map((x, i) => {
+      const before = historyRows[i + 1];
+      const ch = before ? x.t.grand - before.t.grand : null;
+      const isCur = x.period === periodKey();
+      return `<tr class="${isCur ? 'is-current' : ''}">
+        <td class="history-month">${periodLabel(x.period)}${isCur ? ' <span class="history-tag">open</span>' : ''}${x.unsaved ? ' <span class="history-tag warn">not saved</span>' : ''}</td>
+        <td>${x.t.people}</td><td>${fmt(x.t.basic)}</td><td>${fmt(x.t.internet)}</td><td>${fmt(x.t.vars)}</td><td>${fmt(x.t.ot)}</td>
+        <td class="history-grand">${fmt(x.t.grand)}</td>
+        <td class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch === null ? '—' : (ch > 0 ? '+' : ch < 0 ? '−' : '') + fmt(Math.abs(ch))}</td>
+        <td class="history-meta">${escapeHtml(x.updatedBy || '')}${x.updatedAt ? '<br>' + new Date(x.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</td>
+        <td>${isCur ? '' : `<button type="button" class="history-open" onclick="openHistoryMonth('${x.period}')">Open</button>`}</td>
+      </tr>`;
+    }).join('') + '</tbody>';
+}
+
+function closeHistory() { document.getElementById('historyModal').classList.remove('show'); }
+
+async function openHistoryMonth(key) {
+  const [y, m] = key.split('-').map(Number);
+  closeHistory();
+  const ys = document.getElementById('yearSelect');
+  if (![...ys.options].some(o => +o.value === y)) ys.insertAdjacentHTML('beforeend', `<option value="${y}">${y}</option>`);
+  document.getElementById('monthSelect').value = String(m - 1);
+  ys.value = String(y);
+  await handlePeriodChange();
+  renderYearPills();
+}
+
+function exportHistoryCsv() {
+  const head = ['Month', 'People', 'Basic', 'Internet', 'Variables', 'OT', 'Grand total', 'Last edit by', 'Last edit'];
+  const lines = [head].concat(historyRows.map(x => [periodLabel(x.period), x.t.people, x.t.basic, x.t.internet, x.t.vars, x.t.ot, x.t.grand, x.updatedBy || '', x.updatedAt ? new Date(x.updatedAt).toISOString().slice(0, 10) : '']
+    .map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+  const csv = '\uFEFF' + lines.map(r => r.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\r\n');
+  __saveFile('payout-history.csv', new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+}
+
+async function openHistory() {
+  const modal = document.getElementById('historyModal');
+  modal.classList.add('show');
+  document.getElementById('historyTable').innerHTML = '<tr><td class="history-empty">Loading…</td></tr>';
+  document.getElementById('historyCards').innerHTML = '';
+  try {
+    await flushSheetSave();
+    const r = await api('/api/history');
+    const months = r.months.slice();
+    if (!months.some(x => x.period === periodKey())) months.push({ period: periodKey(), data: { batches }, unsaved: true });
+    renderHistory(months);
+  } catch (err) {
+    document.getElementById('historyTable').innerHTML = `<tr><td class="history-empty">Could not load history: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
 async function loadSheet(period = periodKey()) {
   sheetLoaded = false;
   setSyncStatus('Loading…');
@@ -6366,6 +6513,8 @@ async function loadSheet(period = periodKey()) {
 
   batches = r.data && Array.isArray(r.data.batches) ? r.data.batches : [];
   normalizeLoadedBatches();
+  // A month with no saved sheet starts clean: same people and fixed pay, no variables or OT
+  if (r.version === 0 && r.inheritedFrom) blankSheet(batches);
   sheetPeriod = period;
   sheetVersion = r.version;
   clearSelection();
@@ -6377,7 +6526,7 @@ async function loadSheet(period = periodKey()) {
 
   const label = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
   if (r.version === 0 && r.inheritedFrom) {
-    setSyncStatus(`New sheet for ${label} — started from ${r.inheritedFrom}. Saves on first edit.`, 'info');
+    setSyncStatus(`New clean sheet for ${label} — names, positions and fixed pay from ${periodLabel(r.inheritedFrom)}. Saves on first edit.`, 'info');
   } else if (r.version === 0) {
     setSyncStatus(`No sheet for ${label} yet.`, 'info');
   } else {
